@@ -12,8 +12,8 @@ Implementasi studi kasus **MiniShop — Product Catalog & Cart** dalam konteks n
   - Drawer keranjang persisten di `localStorage` dengan kalkulasi otomatis, validasi batas stok (`INV-1`, `INV-5`), dan checkout atomik ke database (SQLite WAL + batch `OrderItem::insert()`).
   - Setiap pesanan tamu otomatis tersimpan di riwayat lokal (`/pesanan`) lengkap dengan fitur **Pesan Lagi**.
 - **Profile Role Switcher & Kelola Toko (`/admin`)**:
-  - Ikon profil di header memudahkan demo berpindah peran antara **Pelanggan** dan **Admin Toko**.
-  - Dashboard `/admin` (Hybrid SSR + SPA, responsif tabel desktop & kartu mobile) menyediakan KPI ringkas, CRUD menu kue, serta daftar & detail pesanan.
+  - Secara default aplikasi terbuka dalam mode **Pelanggan**. Untuk menguji fitur **Admin** (CRUD Produk & Daftar Pesanan), klik tombol **`Pelanggan ▾`** di pojok kanan atas lalu pilih **Admin** (otomatis diarahkan ke halaman Kelola Produk). Sebaliknya, dari mode Admin tersedia tombol **Ubah ke Pelanggan** untuk kembali memesan di katalog.
+  - Pada tampilan mobile, navigasi utama (`Menu`, `Keranjang`, `Pesanan`) tampil sebagai *floating pill* di bagian bawah agar katalog kue langsung terlihat seperti aplikasi pesan makanan.
 
 ---
 
