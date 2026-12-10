@@ -4,7 +4,11 @@ import React, { useEffect, useState } from 'react';
 import { X, Loader2, AlertCircle } from 'lucide-react';
 import type { Product, ProductFormPayload } from '@/types';
 import { ApiRequestError } from '@/lib/api';
+import { formatIDR } from '@/lib/format';
 import { ProductImage } from '../ProductImage';
+
+const MAX_PRICE = 99_999_999;
+const MAX_STOCK = 99_999;
 
 interface ProductFormModalProps {
   isOpen: boolean;
@@ -19,6 +23,22 @@ const SUGGESTED_CATEGORIES = [
   'Cake & Brownies',
   'Hampers',
 ];
+
+function sanitizeBoundedDigits(raw: string, max: number): {
+  value: string;
+  capped: boolean;
+} {
+  const digitsOnly = raw.replace(/\D/g, '');
+  if (digitsOnly === '') {
+    return { value: '', capped: false };
+  }
+  const normalized = digitsOnly.replace(/^0+(?=\d)/, '');
+  const numeric = Number(normalized);
+  if (numeric > max) {
+    return { value: String(max), capped: true };
+  }
+  return { value: normalized, capped: false };
+}
 
 export function ProductFormModal({
   isOpen,
@@ -70,28 +90,63 @@ function ProductFormModalContent({
   const [description, setDescription] = useState(
     editingProduct?.description ?? ''
   );
+  const [limitHint, setLimitHint] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+
+  const handlePriceChange = (raw: string) => {
+    const { value, capped } = sanitizeBoundedDigits(raw, MAX_PRICE);
+    setPrice(value);
+    if (capped) {
+      setLimitHint(`Maksimal harga adalah ${formatIDR(MAX_PRICE)}.`);
+    } else {
+      setLimitHint(null);
+    }
+  };
+
+  const handleStockChange = (raw: string) => {
+    const { value, capped } = sanitizeBoundedDigits(raw, MAX_STOCK);
+    setStock(value);
+    if (capped) {
+      setLimitHint(
+        `Maksimal stok adalah ${MAX_STOCK.toLocaleString('id-ID')} pcs.`
+      );
+    } else {
+      setLimitHint(null);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
 
-    const parsedPrice = Number(price);
-    const parsedStock = Number(stock);
+    const parsedPrice = price === '' ? NaN : Number(price);
+    const parsedStock = stock === '' ? NaN : Number(stock);
 
     if (!name.trim() || !category.trim() || !description.trim()) {
       setErrorMsg('Harap isi semua kolom wajib terlebih dahulu.');
       return;
     }
 
-    if (!Number.isInteger(parsedPrice) || parsedPrice < 0) {
-      setErrorMsg('Harga harus berupa bilangan bulat non-negatif.');
+    if (
+      !Number.isInteger(parsedPrice) ||
+      parsedPrice < 0 ||
+      parsedPrice > MAX_PRICE
+    ) {
+      setErrorMsg(
+        `Harga harus berupa angka bulat antara 0 sampai ${formatIDR(MAX_PRICE)}.`
+      );
       return;
     }
 
-    if (!Number.isInteger(parsedStock) || parsedStock < 0) {
-      setErrorMsg('Stok harus berupa bilangan bulat non-negatif.');
+    if (
+      !Number.isInteger(parsedStock) ||
+      parsedStock < 0 ||
+      parsedStock > MAX_STOCK
+    ) {
+      setErrorMsg(
+        `Stok harus berupa angka bulat antara 0 sampai ${MAX_STOCK.toLocaleString('id-ID')}.`
+      );
       return;
     }
 
@@ -163,6 +218,13 @@ function ProductFormModalContent({
             </div>
           )}
 
+          {limitHint && !errorMsg && (
+            <div className="flex items-center gap-2 rounded-xl border border-[#F3DFB2] bg-[#FEF7E0] px-3.5 py-2 text-xs font-medium text-[#A16207]">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{limitHint}</span>
+            </div>
+          )}
+
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wide text-[#6E5649]">
               Nama Kue / Produk *
@@ -170,6 +232,7 @@ function ProductFormModalContent({
             <input
               type="text"
               required
+              maxLength={255}
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="cth. Nastar Wisjman Premium (500g)"
@@ -185,6 +248,7 @@ function ProductFormModalContent({
               <input
                 type="text"
                 required
+                maxLength={100}
                 list="category-suggestions"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
@@ -203,15 +267,21 @@ function ProductFormModalContent({
                 Harga (IDR) *
               </label>
               <input
-                type="number"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 required
-                min={0}
-                step={1}
+                maxLength={8}
                 value={price}
-                onChange={(e) => setPrice(e.target.value)}
+                onChange={(e) => handlePriceChange(e.target.value)}
                 placeholder="135000"
                 className="mt-1.5 w-full rounded-xl border border-[#E7DDD2] bg-[#FAF5EE]/40 px-3.5 py-2.5 text-sm text-[#241610] tabular-nums focus:border-[#B85024] focus:bg-[#FFFFFF] focus:outline-none"
               />
+              <p className="mt-1 text-[11px] text-[#6E5649]">
+                {price !== ''
+                  ? formatIDR(Number(price))
+                  : 'Maks. Rp 99.999.999'}
+              </p>
             </div>
 
             <div>
@@ -219,15 +289,19 @@ function ProductFormModalContent({
                 Stok *
               </label>
               <input
-                type="number"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 required
-                min={0}
-                step={1}
+                maxLength={5}
                 value={stock}
-                onChange={(e) => setStock(e.target.value)}
+                onChange={(e) => handleStockChange(e.target.value)}
                 placeholder="15"
                 className="mt-1.5 w-full rounded-xl border border-[#E7DDD2] bg-[#FAF5EE]/40 px-3.5 py-2.5 text-sm text-[#241610] tabular-nums focus:border-[#B85024] focus:bg-[#FFFFFF] focus:outline-none"
               />
+              <p className="mt-1 text-[11px] text-[#6E5649]">
+                Angka bulat, maks. 99.999
+              </p>
             </div>
           </div>
 
@@ -260,6 +334,7 @@ function ProductFormModalContent({
             <textarea
               required
               rows={3}
+              maxLength={2000}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Ceritakan bahan, berat/isi box, dan cita rasa kue..."

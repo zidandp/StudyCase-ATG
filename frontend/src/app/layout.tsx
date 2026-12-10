@@ -6,6 +6,7 @@ import { CartProvider } from '@/context/CartContext';
 import { ToastProvider } from '@/context/ToastContext';
 import { Navbar } from '@/components/Navbar';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
+import { QuickCheckoutBar } from '@/components/QuickCheckoutBar';
 import { CartDrawer } from '@/components/CartDrawer';
 import { OrderConfirmationModal } from '@/components/OrderConfirmationModal';
 
@@ -42,7 +43,7 @@ export default function RootLayout({
           <ToastProvider>
             <CartProvider>
               <Navbar />
-              <main className="flex-1 pb-24 md:pb-8">{children}</main>
+              <main className="flex-1 pb-40 md:pb-24">{children}</main>
               <footer className="hidden border-t border-[#E7DDD2] bg-[#FAF5EE] py-6 md:block">
                 <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-[#6E5649] sm:flex-row sm:px-6 lg:px-8">
                   <p className="font-display font-semibold text-[#241610]">
@@ -51,6 +52,7 @@ export default function RootLayout({
                   <p>Dipanggang segar setiap pagi · Stok harian terbatas</p>
                 </div>
               </footer>
+              <QuickCheckoutBar />
               <MobileBottomNav />
               <CartDrawer />
               <OrderConfirmationModal />
