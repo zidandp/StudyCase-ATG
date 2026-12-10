@@ -3,7 +3,9 @@ import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { UserRoleProvider } from '@/context/UserRoleContext';
 import { CartProvider } from '@/context/CartContext';
+import { ToastProvider } from '@/context/ToastContext';
 import { Navbar } from '@/components/Navbar';
+import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { CartDrawer } from '@/components/CartDrawer';
 import { OrderConfirmationModal } from '@/components/OrderConfirmationModal';
 
@@ -37,20 +39,23 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col bg-[#FAF5EE] text-[#241610]">
         <UserRoleProvider>
-          <CartProvider>
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <footer className="border-t border-[#E7DDD2] bg-[#FAF5EE] py-6">
-              <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-[#6E5649] sm:flex-row sm:px-6 lg:px-8">
-                <p className="font-display font-semibold text-[#241610]">
-                  DapurMama · Kue Rumahan &amp; Cookies
-                </p>
-                <p>Dipanggang segar setiap pagi · Stok harian terbatas</p>
-              </div>
-            </footer>
-            <CartDrawer />
-            <OrderConfirmationModal />
-          </CartProvider>
+          <ToastProvider>
+            <CartProvider>
+              <Navbar />
+              <main className="flex-1 pb-24 md:pb-8">{children}</main>
+              <footer className="hidden border-t border-[#E7DDD2] bg-[#FAF5EE] py-6 md:block">
+                <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-[#6E5649] sm:flex-row sm:px-6 lg:px-8">
+                  <p className="font-display font-semibold text-[#241610]">
+                    DapurMama · Kue Rumahan &amp; Cookies
+                  </p>
+                  <p>Dipanggang segar setiap pagi · Stok harian terbatas</p>
+                </div>
+              </footer>
+              <MobileBottomNav />
+              <CartDrawer />
+              <OrderConfirmationModal />
+            </CartProvider>
+          </ToastProvider>
         </UserRoleProvider>
       </body>
     </html>

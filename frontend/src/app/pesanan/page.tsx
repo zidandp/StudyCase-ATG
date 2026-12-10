@@ -8,13 +8,12 @@ import {
   RotateCcw,
   Trash2,
   ArrowLeft,
-  CheckCircle2,
-  AlertCircle,
   Loader2,
 } from 'lucide-react';
 import type { Order } from '@/types';
 import { getProducts } from '@/lib/api';
 import { useCart } from '@/context/CartContext';
+import { useToast } from '@/context/ToastContext';
 import {
   clearCustomerOrders,
   useCustomerOrders,
@@ -25,17 +24,13 @@ import { ProductImage } from '@/components/ProductImage';
 export default function CustomerOrdersPage() {
   const orders = useCustomerOrders();
   const { addItem, openDrawer, isHydrated } = useCart();
+  const { toast } = useToast();
 
   const [reorderingId, setReorderingId] = useState<number | null>(null);
-  const [notice, setNotice] = useState<{
-    type: 'success' | 'warning';
-    text: string;
-  } | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
 
   const handleReorder = async (order: Order) => {
     setReorderingId(order.id);
-    setNotice(null);
     try {
       const response = await getProducts({ sort: 'newest' });
       const productMap = new Map(response.data.map((p) => [p.id, p]));
@@ -54,7 +49,10 @@ export default function CustomerOrdersPage() {
           continue;
         }
 
-        const res = addItem(liveProduct, Math.min(item.quantity, liveProduct.stock));
+        const res = addItem(
+          liveProduct,
+          Math.min(item.quantity, liveProduct.stock)
+        );
         if (res.ok) {
           addedCount += 1;
         } else {
@@ -67,23 +65,27 @@ export default function CustomerOrdersPage() {
       }
 
       if (skipped.length > 0) {
-        setNotice({
+        toast({
           type: 'warning',
-          text:
+          title:
             addedCount > 0
-              ? `Sebagian item masuk ke keranjang. Habis/terbatas: ${skipped.join(', ')}.`
-              : `Produk berikut sedang habis atau sudah mencapai batas stok di keranjang: ${skipped.join(', ')}.`,
+              ? 'Sebagian produk ditambahkan'
+              : 'Produk sedang habis / terbatas',
+          description: `Tidak tersedia: ${skipped.join(', ')}`,
+          durationMs: 4200,
         });
       } else if (addedCount > 0) {
-        setNotice({
+        toast({
           type: 'success',
-          text: 'Semua item dari pesanan sebelumnya ditambahkan ke keranjang.',
+          title: 'Item ditambahkan ke keranjang',
+          description: 'Semua produk dari pesanan sebelumnya siap di-checkout.',
         });
       }
     } catch {
-      setNotice({
-        type: 'warning',
-        text: 'Gagal mengecek stok terbaru. Pastikan backend Laravel sedang berjalan.',
+      toast({
+        type: 'error',
+        title: 'Gagal mengecek stok terbaru',
+        description: 'Pastikan server backend sedang berjalan.',
       });
     } finally {
       setReorderingId(null);
@@ -91,7 +93,7 @@ export default function CustomerOrdersPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 md:py-8 lg:px-8">
       <div className="mb-6 flex flex-col gap-4 border-b border-[#E7DDD2] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Link
@@ -119,6 +121,10 @@ export default function CustomerOrdersPage() {
                   onClick={() => {
                     clearCustomerOrders();
                     setConfirmClear(false);
+                    toast({
+                      type: 'info',
+                      title: 'Riwayat pesanan dibersihkan',
+                    });
                   }}
                   className="rounded-xl bg-[#B91C1C] px-3 py-2 text-xs font-semibold text-white hover:bg-[#991B1B]"
                 >
@@ -145,23 +151,6 @@ export default function CustomerOrdersPage() {
           </div>
         )}
       </div>
-
-      {notice && (
-        <div
-          className={`mb-6 flex items-start gap-2 rounded-2xl border px-4 py-3 text-xs font-medium ${
-            notice.type === 'success'
-              ? 'border-[#C8E4D3] bg-[#EBF5EF] text-[#2D6A4F]'
-              : 'border-[#F3DFB2] bg-[#FEF7E0] text-[#A16207]'
-          }`}
-        >
-          {notice.type === 'success' ? (
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-          ) : (
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          )}
-          <span>{notice.text}</span>
-        </div>
-      )}
 
       {!isHydrated ? (
         <div className="space-y-4">
@@ -221,7 +210,7 @@ export default function CustomerOrdersPage() {
                       key={item.id}
                       className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex min-w-0 items-center gap-3">
                         <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-[#F4ECE2]">
                           <ProductImage
                             src={item.product_image_url}

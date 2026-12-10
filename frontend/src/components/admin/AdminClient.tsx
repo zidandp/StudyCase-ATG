@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Plus,
   Pencil,
@@ -14,6 +15,7 @@ import {
   Search,
   Loader2,
   ShieldCheck,
+  User,
 } from 'lucide-react';
 import type { Order, Product, ProductFormPayload } from '@/types';
 import {
@@ -25,6 +27,7 @@ import {
 } from '@/lib/api';
 import { formatDate, formatIDR } from '@/lib/format';
 import { useUserRole } from '@/context/UserRoleContext';
+import { useToast } from '@/context/ToastContext';
 import { ProductImage } from '@/components/ProductImage';
 import { ProductFormModal } from '@/components/admin/ProductFormModal';
 import { OrderDetailModal } from '@/components/admin/OrderDetailModal';
@@ -42,7 +45,9 @@ export function AdminClient({
   initialOrders,
   initialError = null,
 }: AdminClientProps) {
+  const router = useRouter();
   const { role, setRole, isHydrated } = useUserRole();
+  const { toast } = useToast();
 
   const [activeTab, setActiveTab] = useState<AdminTab>('products');
   const [products, setProducts] = useState<Product[]>(initialProducts);
@@ -79,7 +84,11 @@ export function AdminClient({
   }, []);
 
   useEffect(() => {
-    if (initialProducts.length > 0 || initialOrders.length > 0 || initialError) {
+    if (
+      initialProducts.length > 0 ||
+      initialOrders.length > 0 ||
+      initialError
+    ) {
       return;
     }
     let active = true;
@@ -144,22 +153,54 @@ export function AdminClient({
       setProducts((prev) =>
         prev.map((p) => (p.id === editingId ? res.data : p))
       );
+      toast({
+        type: 'success',
+        title: 'Perubahan produk disimpan',
+        description: res.data.name,
+      });
     } else {
       const res = await createProduct(payload);
       setProducts((prev) => [res.data, ...prev]);
+      toast({
+        type: 'success',
+        title: 'Menu kue berhasil ditambahkan',
+        description: res.data.name,
+      });
     }
   };
 
   const handleConfirmDelete = async () => {
     if (!deletingProduct) return;
+    const targetName = deletingProduct.name;
     setIsDeleting(true);
     try {
       await deleteProduct(deletingProduct.id);
       setProducts((prev) => prev.filter((p) => p.id !== deletingProduct.id));
       setDeletingProduct(null);
+      toast({
+        type: 'info',
+        title: 'Produk berhasil dihapus',
+        description: targetName,
+      });
+    } catch {
+      toast({
+        type: 'error',
+        title: 'Gagal menghapus produk',
+        description: 'Silakan coba lagi beberapa saat.',
+      });
     } finally {
       setIsDeleting(false);
     }
+  };
+
+  const handleSwitchToCustomer = () => {
+    setRole('customer');
+    toast({
+      type: 'info',
+      title: 'Beralih ke Mode Pelanggan',
+      description: 'Kamu sekarang bisa memesan kue dari katalog.',
+    });
+    router.push('/');
   };
 
   if (isHydrated && role !== 'admin') {
@@ -174,13 +215,20 @@ export function AdminClient({
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#6E5649]">
             Saat ini profil aktif adalah <strong>Pelanggan</strong>. Beralih ke
-            peran <strong>Admin Toko</strong> untuk mengelola stok kue dan
-            melihat daftar pesanan.
+            peran <strong>Admin</strong> untuk mengelola stok kue dan melihat
+            daftar pesanan.
           </p>
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
             <button
               type="button"
-              onClick={() => setRole('admin')}
+              onClick={() => {
+                setRole('admin');
+                toast({
+                  type: 'info',
+                  title: 'Beralih ke Mode Admin',
+                  description: 'Kamu sekarang berada di halaman Kelola Produk.',
+                });
+              }}
               className="rounded-xl bg-[#B85024] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#983E18]"
             >
               Masuk sebagai Admin
@@ -198,34 +246,45 @@ export function AdminClient({
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:py-8 lg:px-8">
       <div className="mb-6 flex flex-col gap-4 border-b border-[#E7DDD2] pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#B85024]">
-            Mode Admin Toko
+            Mode Admin · Kelola Produk &amp; Pesanan
           </p>
           <h1 className="font-display mt-1 text-2xl font-bold tracking-tight text-[#241610] sm:text-3xl">
             Dashboard DapurMama
           </h1>
           <p className="mt-1 text-sm text-[#6E5649]">
-            Kelola stok menu kue (CRUD) dan pantau pesanan pelanggan masuk.
+            Tambah, edit, atau hapus menu kue dan pantau pesanan pelanggan.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setEditingProduct(null);
-            setIsFormOpen(true);
-          }}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B85024] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#983E18]"
-        >
-          <Plus className="h-4 w-4" />
-          Tambah Kue
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleSwitchToCustomer}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E7DDD2] bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-semibold text-[#241610] transition-colors hover:bg-[#F4ECE2] sm:text-sm"
+          >
+            <User className="h-4 w-4 text-[#6E5649]" />
+            Ubah ke Pelanggan
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setEditingProduct(null);
+              setIsFormOpen(true);
+            }}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B85024] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#983E18] sm:text-sm"
+          >
+            <Plus className="h-4 w-4" />
+            Tambah Kue
+          </button>
+        </div>
       </div>
 
-      <div className="mb-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 md:mb-8 lg:grid-cols-4">
         <div className="rounded-2xl border border-[#E7DDD2] bg-[#FFFFFF] p-4 shadow-xs">
           <div className="flex items-center justify-between text-[#6E5649]">
             <span className="text-[11px] font-semibold uppercase tracking-wide">
@@ -269,7 +328,7 @@ export function AdminClient({
             </span>
             <Wallet className="h-4 w-4 text-[#B85024]" />
           </div>
-          <p className="mt-2 text-xl font-extrabold text-[#241610] tabular-nums sm:text-2xl">
+          <p className="mt-2 text-lg font-extrabold text-[#241610] tabular-nums sm:text-2xl">
             {formatIDR(stats.totalRevenue)}
           </p>
         </div>
@@ -286,7 +345,7 @@ export function AdminClient({
                 : 'text-[#6E5649] hover:text-[#241610]'
             }`}
           >
-            Produk ({products.length})
+            Kelola Produk ({products.length})
           </button>
           <button
             type="button"
@@ -297,7 +356,7 @@ export function AdminClient({
                 : 'text-[#6E5649] hover:text-[#241610]'
             }`}
           >
-            Pesanan ({orders.length})
+            Daftar Pesanan ({orders.length})
           </button>
         </div>
 

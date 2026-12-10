@@ -5,6 +5,8 @@ import { X, Minus, Plus, ShoppingBag, Check, AlertCircle } from 'lucide-react';
 import type { Product } from '@/types';
 import { formatIDR } from '@/lib/format';
 import { useCart } from '@/context/CartContext';
+import { useUserRole } from '@/context/UserRoleContext';
+import { useToast } from '@/context/ToastContext';
 import { ProductImage } from './ProductImage';
 
 interface ProductDetailModalProps {
@@ -44,12 +46,16 @@ function ProductDetailModalContent({
   onClose: () => void;
 }) {
   const { addItem, getItemQuantity, openDrawer } = useCart();
+  const { role, setRole, isHydrated: roleHydrated } = useUserRole();
+  const { toast } = useToast();
+
   const [quantity, setQuantity] = useState(1);
   const [statusMessage, setStatusMessage] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
 
+  const isAdminMode = roleHydrated && role === 'admin';
   const inCartQty = getItemQuantity(product.id);
   const remainingStock = Math.max(0, product.stock - inCartQty);
 
@@ -60,11 +66,19 @@ function ProductDetailModalContent({
         type: 'success',
         text: `${quantity} produk masuk ke keranjang.`,
       });
+      toast({
+        type: 'success',
+        title: 'Ditambahkan ke keranjang',
+        description: `${quantity} × ${product.name}`,
+      });
       setQuantity(1);
     } else {
-      setStatusMessage({
-        type: 'error',
-        text: res.message || 'Gagal menambahkan produk.',
+      const msg = res.message || 'Gagal menambahkan produk.';
+      setStatusMessage({ type: 'error', text: msg });
+      toast({
+        type: 'warning',
+        title: 'Stok tidak mencukupi',
+        description: msg,
       });
     }
   };
@@ -130,7 +144,7 @@ function ProductDetailModalContent({
               {product.description}
             </p>
 
-            {inCartQty > 0 && (
+            {!isAdminMode && inCartQty > 0 && (
               <p className="mt-3 text-xs font-medium text-[#B85024]">
                 Sudah ada {inCartQty} di keranjang ({remainingStock} lagi
                 tersedia).
@@ -139,7 +153,22 @@ function ProductDetailModalContent({
           </div>
 
           <div className="mt-6 border-t border-[#E7DDD2] pt-5">
-            {remainingStock > 0 ? (
+            {isAdminMode ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setRole('customer');
+                  toast({
+                    type: 'info',
+                    title: 'Beralih ke Mode Pelanggan',
+                    description: 'Kamu sekarang bisa memesan kue ini.',
+                  });
+                }}
+                className="w-full rounded-xl bg-[#241610] px-4 py-2.5 text-sm font-semibold text-[#FAF5EE] transition-colors hover:bg-[#3B261C]"
+              >
+                Ubah ke Pelanggan untuk Memesan
+              </button>
+            ) : remainingStock > 0 ? (
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-[#241610]">

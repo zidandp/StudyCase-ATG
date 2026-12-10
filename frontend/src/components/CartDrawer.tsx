@@ -12,6 +12,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { useToast } from '@/context/ToastContext';
 import { ApiRequestError, createOrder } from '@/lib/api';
 import { formatIDR } from '@/lib/format';
 import { saveCustomerOrder } from '@/lib/orderHistory';
@@ -29,6 +30,7 @@ export function CartDrawer() {
     clearCart,
     setLastOrder,
   } = useCart();
+  const { toast } = useToast();
 
   const [customerName, setCustomerName] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
@@ -48,13 +50,40 @@ export function CartDrawer() {
 
   if (!isDrawerOpen) return null;
 
-  const handleQtyChange = (productId: number, nextQty: number) => {
+  const handleQtyChange = (
+    productId: number,
+    productName: string,
+    nextQty: number
+  ) => {
     setErrorMsg(null);
     const res = updateQuantity(productId, nextQty);
     if (!res.ok && res.message) {
       setStockNotice(res.message);
+      toast({
+        type: 'warning',
+        title: 'Batas stok tercapai',
+        description: res.message,
+      });
       window.setTimeout(() => setStockNotice(null), 2200);
+      return;
     }
+
+    if (nextQty <= 0) {
+      toast({
+        type: 'info',
+        title: 'Dihapus dari keranjang',
+        description: productName,
+      });
+    }
+  };
+
+  const handleRemoveItem = (productId: number, productName: string) => {
+    removeItem(productId);
+    toast({
+      type: 'info',
+      title: 'Dihapus dari keranjang',
+      description: productName,
+    });
   };
 
   const handleCheckout = async (e: React.FormEvent) => {
@@ -82,15 +111,45 @@ export function CartDrawer() {
       setNotes('');
       closeDrawer();
       setLastOrder(response.data);
+      toast({
+        type: 'success',
+        title: 'Pesanan berhasil dibuat!',
+        description: `Nomor pesanan ${response.data.order_number}`,
+      });
       window.dispatchEvent(new CustomEvent('minishop:order-placed'));
     } catch (err) {
       if (err instanceof ApiRequestError) {
         const firstFieldError = err.errors
           ? Object.values(err.errors).flat()[0]
           : undefined;
-        setErrorMsg(firstFieldError || err.message);
+        const message = firstFieldError || err.message;
+        setErrorMsg(message);
+
+        if (err.status === 422) {
+          toast({
+            type: 'error',
+            title: 'Stok produk telah berubah',
+            description:
+              'Beberapa kue sudah habis atau berkurang. Keranjang sedang disinkronkan ulang.',
+            durationMs: 4500,
+          });
+          // Sinkronkan ulang stok katalog & keranjang jika guest lain baru saja checkout
+          window.dispatchEvent(new CustomEvent('minishop:sync-catalog'));
+        } else {
+          toast({
+            type: 'error',
+            title: 'Checkout gagal',
+            description: message,
+          });
+        }
       } else {
-        setErrorMsg('Gagal memproses pesanan. Silakan coba lagi.');
+        const fallback = 'Gagal memproses pesanan. Periksa koneksi lalu coba lagi.';
+        setErrorMsg(fallback);
+        toast({
+          type: 'error',
+          title: 'Koneksi bermasalah',
+          description: fallback,
+        });
       }
     } finally {
       setIsSubmitting(false);
@@ -183,7 +242,9 @@ export function CartDrawer() {
                         </div>
                         <button
                           type="button"
-                          onClick={() => removeItem(item.productId)}
+                          onClick={() =>
+                            handleRemoveItem(item.productId, item.name)
+                          }
                           className="rounded-lg p-1 text-[#9C8476] transition-colors hover:bg-[#FEECEB] hover:text-[#B91C1C]"
                           aria-label={`Hapus ${item.name}`}
                         >
@@ -196,7 +257,11 @@ export function CartDrawer() {
                           <button
                             type="button"
                             onClick={() =>
-                              handleQtyChange(item.productId, item.quantity - 1)
+                              handleQtyChange(
+                                item.productId,
+                                item.name,
+                                item.quantity - 1
+                              )
                             }
                             className="p-1.5 text-[#6E5649] hover:text-[#241610]"
                             aria-label="Kurangi jumlah"
@@ -209,7 +274,11 @@ export function CartDrawer() {
                           <button
                             type="button"
                             onClick={() =>
-                              handleQtyChange(item.productId, item.quantity + 1)
+                              handleQtyChange(
+                                item.productId,
+                                item.name,
+                                item.quantity + 1
+                              )
                             }
                             disabled={item.quantity >= item.stock}
                             className="p-1.5 text-[#6E5649] hover:text-[#241610] disabled:opacity-40"
