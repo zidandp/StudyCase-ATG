@@ -20,13 +20,14 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: http://localhost:8000/api
+        NEXT_PUBLIC_API_URL: /api
     container_name: minishop-frontend
     ports:
       - "3000:3000"
     environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:8000/api
+      - NEXT_PUBLIC_API_URL=/api
       - INTERNAL_API_URL=http://backend:8000/api
+      - INTERNAL_API_ORIGIN=http://backend:8000
     depends_on:
       - backend
 

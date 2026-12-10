@@ -9,17 +9,18 @@ import type {
 
 function getApiBaseUrl(): string {
   if (typeof window === 'undefined') {
-    return (
-      process.env.INTERNAL_API_URL?.replace(/\/+$/, '') ||
-      process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') ||
-      'http://127.0.0.1:8000/api'
-    );
+    const internal = process.env.INTERNAL_API_URL?.replace(/\/+$/, '');
+    if (internal) return internal;
+
+    const publicUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '');
+    if (publicUrl && /^https?:\/\//i.test(publicUrl)) {
+      return publicUrl;
+    }
+
+    return 'http://127.0.0.1:8000/api';
   }
 
-  return (
-    process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') ||
-    'http://localhost:8000/api'
-  );
+  return process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') || '/api';
 }
 
 export class ApiRequestError extends Error {
