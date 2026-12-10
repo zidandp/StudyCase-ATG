@@ -5,17 +5,28 @@
 ## 1. Konteks Bisnis & Gaya Visual
 - **Nama Brand**: **DapurMama** (implementasi study case *MiniShop — Product Catalog & Cart* dalam konteks toko kue UMKM).
 - **Bahasa UI**: Full Bahasa Indonesia.
-- **Gaya Visual**: **Warm Artisan Bakery**
-  - Canvas: `#FDF8F3` (Warm Cream)
-  - Surface / Card: `#FFFDF9` (Soft Biscuit) · Border: `#EBDCD0`
-  - Teks Utama: `#2C1810` (Espresso) · Teks Sekunder: `#6B4F43` (Roasted Walnut)
-  - Aksen Utama: `#C25E28` (Caramel Terracotta, hover `#A44B1D`)
-  - Badge Stok: Tersedia (`#2F6F4E` / `#EBF5EF`), Menipis `<= 5` (`#B45309` / `#FEF3C7`), Habis `0` (`#BE123C` / `#FFE4E6`)
-  - Tipografi: `Fraunces` (display/brand) + `Plus Jakarta Sans` (harga, form, tabel Admin)
+- **Gaya Visual**: **Editorial Artisan Bakehouse**
+  - Canvas: Warm Linen `#FAF5EE`
+  - Surface / Card: Crisp Porcelain `#FFFFFF` · Soft Surface: `#F4ECE2` · Border: `#E7DDD2`
+  - Teks Utama: Deep Espresso `#241610` · Teks Sekunder: Roasted Cocoa `#6E5649`
+  - Aksen Utama: Burnt Terracotta `#B85024` (hover `#983E18`)
+  - Badge Stok: Sage `#2D6A4F` (`#EBF5EF`), Honey `#A16207` (`#FEF7E0`), Rose `#B91C1C` (`#FEECEB`)
+  - Tipografi: `Fraunces` (display/brand) + `Plus Jakarta Sans` (harga `tabular-nums`, form, tabel Admin)
 
 ---
 
-## 2. Business Invariants (Critical Rules)
+## 2. Arsitektur Hybrid SSR + SPA & Performa
+- **Hybrid Next.js App Router**:
+  - `/` ([page.tsx](file:///c:/Users/Zi/Downloads/Lamaran%20dan%20CPNS/Perusahaan/ATG/frontend/src/app/page.tsx)) dan `/admin` ([admin/page.tsx](file:///c:/Users/Zi/Downloads/Lamaran%20dan%20CPNS/Perusahaan/ATG/frontend/src/app/admin/page.tsx)) dirender **SSR (`force-dynamic`)** agar konten awal tampil instan tanpa blank loading skeleton, lalu **SPA interaktif** mengambil alih filter, pencarian, keranjang, dan mutasi.
+- **Role Switcher & Riwayat Tamu**:
+  - Menu profil di Navbar memungkinkan beralih peran antara **Pelanggan** dan **Admin Toko** (`dapurmama_role_v1`).
+  - Halaman `/pesanan` menyimpan dan menampilkan riwayat pesanan tamu secara lokal di `localStorage` (`dapurmama_customer_orders_v1`) lengkap dengan fitur **Pesan Lagi**.
+- **Optimasi Backend Checkout**:
+  - SQLite `PRAGMA journal_mode=WAL`, `synchronous=NORMAL`, `busy_timeout=5000`, batch `OrderItem::insert()`, dan CORS preflight cache (`max_age: 86400`).
+
+---
+
+## 3. Business Invariants (Critical Rules)
 
 | ID | Aturan Kritis | Penegakan |
 | :--- | :--- | :--- |
@@ -27,28 +38,8 @@
 
 ---
 
-## 3. API Contract
-
-| Method | Endpoint | Tujuan |
-| :--- | :--- | :--- |
-| `GET` | `/api/health` | Health check status server |
-| `GET` | `/api/products` | List produk (query opsional: `search`, `category`, `sort`) |
-| `GET` | `/api/categories` | Daftar kategori unik |
-| `GET` | `/api/products/{id}` | Detail 1 produk |
-| `POST` | `/api/products` | Tambah produk baru (Admin) |
-| `PUT` | `/api/products/{id}` | Update data produk (Admin) |
-| `DELETE` | `/api/products/{id}` | Hapus produk (Admin) |
-| `GET` | `/api/orders` | List seluruh pesanan beserta item (Admin) |
-| `GET` | `/api/orders/{id}` | Detail 1 pesanan beserta item |
-| `POST` | `/api/orders` | Checkout cart → buat order & kurangi stok secara atomik |
-
----
-
 ## 4. Definition of Done (DoD)
-- [ ] Katalog produk menampilkan 10 kue UMKM lintas 4 kategori (`Kue Kering`, `Cookies`, `Cake & Brownies`, `Hampers`), termasuk 1 produk stok menipis (`2`) dan 1 produk stok habis (`0`).
-- [ ] Search nama kue, filter kategori, sort, dan modal detail produk berfungsi responsif di desktop maupun mobile.
-- [ ] Cart persisten di `localStorage`, menghitung subtotal & grand total otomatis, serta memblokir input melebihi stok (`INV-1`, `INV-5`).
-- [ ] Checkout menyimpan `orders` & `order_items`, mengurangi stok di DB (`INV-1`–`INV-4`), dan menampilkan konfirmasi **"Pesanan Berhasil!"**.
-- [ ] Halaman `/admin` menyediakan CRUD produk + daftar pesanan & detail pesanan.
-- [ ] `php artisan test` lulus 100%, frontend `npm test` (unit test `cartLogic`), `tsc`, `eslint`, dan `next build` lulus tanpa error.
-- [ ] Siap deploy (`docker-compose.yml`, `render.yaml`, `README.md`, `AI_USAGE.md`) dengan histori Git rapi per fase.
+- [x] Katalog produk menampilkan 10 kue UMKM lintas 4 kategori, termasuk stok menipis (`2`) dan stok habis (`0`).
+- [x] Halaman `/` dan `/admin` memakai Hybrid SSR + SPA; profil switcher `Pelanggan` / `Admin Toko` dan halaman `/pesanan` (riwayat pesanan lokal + *Pesan Lagi*) berfungsi responsif desktop & mobile.
+- [x] Checkout menyimpan `orders` & batch `order_items`, mengurangi stok di DB (`INV-1`–`INV-4`), dan menyimpan ringkasan ke riwayat tamu.
+- [x] `php artisan test`, `npm test`, `tsc`, `eslint`, dan `next build` lulus tanpa error.

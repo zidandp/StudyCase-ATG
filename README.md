@@ -6,15 +6,14 @@ Implementasi studi kasus **MiniShop — Product Catalog & Cart** dalam konteks n
 
 ## 1. Overview Singkat Aplikasi
 
-- **Katalog Toko Kue (`/`)**:
-  - Menampilkan daftar kue & cookies (foto, nama, kategori, harga IDR, stok harian, deskripsi singkat).
-  - Pencarian produk berdasarkan nama (*debounced search*), filter kategori (`Kue Kering`, `Cookies`, `Cake & Brownies`, `Hampers`), dan pengurutan (*sort*).
-  - Modal detail produk dengan pemilih jumlah (*quantity*) yang otomatis dibatasi sisa stok.
-  - Drawer keranjang belanja persisten di `localStorage` dengan kalkulasi subtotal & total otomatis, validasi stok (`INV-1` & `INV-5`), serta checkout ke database yang mengurangi stok atomik dan menampilkan konfirmasi **"Pesanan Berhasil!"**.
-- **Kelola Toko / Admin (`/admin`)**:
-  - Ringkasan metrik (Total Produk, Stok Menipis/Habis, Total Pesanan, Total Omzet).
-  - Tab **Produk**: Tambah, edit, dan hapus menu kue dengan validasi backend.
-  - Tab **Pesanan**: Daftar pesanan masuk beserta modal rincian item dan catatan pelanggan.
+- **Katalog Toko Kue (`/`) — Hybrid SSR + SPA**:
+  - Data awal dirender langsung dari server (Next.js Server Component) agar load awal instan, lalu pencarian nama (*debounced*), filter kategori, sort, modal detail, dan inline quantity stepper berjalan mulus sebagai SPA.
+- **Keranjang & Riwayat Pesanan (`/pesanan`)**:
+  - Drawer keranjang persisten di `localStorage` dengan kalkulasi otomatis, validasi batas stok (`INV-1`, `INV-5`), dan checkout atomik ke database (SQLite WAL + batch `OrderItem::insert()`).
+  - Setiap pesanan tamu otomatis tersimpan di riwayat lokal (`/pesanan`) lengkap dengan fitur **Pesan Lagi**.
+- **Profile Role Switcher & Kelola Toko (`/admin`)**:
+  - Ikon profil di header memudahkan demo berpindah peran antara **Pelanggan** dan **Admin Toko**.
+  - Dashboard `/admin` (Hybrid SSR + SPA, responsif tabel desktop & kartu mobile) menyediakan KPI ringkas, CRUD menu kue, serta daftar & detail pesanan.
 
 ---
 
