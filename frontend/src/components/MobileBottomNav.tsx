@@ -69,7 +69,7 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Navigasi bawah pelanggan"
-      className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#3B261C] bg-[#241610]/95 p-1.5 text-[#FAF5EE] shadow-xl backdrop-blur-md md:hidden"
+      className="fixed bottom-10 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#3B261C] bg-[#241610]/95 p-1.5 text-[#FAF5EE] shadow-xl backdrop-blur-md md:hidden"
     >
       <Link
         href="/"
