@@ -58,12 +58,12 @@ class OrderController extends Controller
             foreach ($aggregatedQuantities as $productId => $requestedQty) {
                 $product = $products->get($productId);
                 if (! $product) {
-                    $stockErrors[] = "Product #{$productId} was not found.";
+                    $stockErrors[] = "Produk #{$productId} tidak ditemukan.";
                     continue;
                 }
 
                 if ($product->stock < $requestedQty) {
-                    $stockErrors[] = "Insufficient stock for {$product->name}. Available: {$product->stock}, requested: {$requestedQty}.";
+                    $stockErrors[] = "Stok {$product->name} tidak mencukupi. Tersedia: {$product->stock}, diminta: {$requestedQty}.";
                 }
             }
 
@@ -94,9 +94,10 @@ class OrderController extends Controller
             }
 
             $customerName = trim((string) ($validated['customer_name'] ?? ''));
+            $now = now();
 
             $order = Order::create([
-                'order_number' => 'ORD-'.now()->format('Ymd').'-'.Str::upper(Str::random(6)),
+                'order_number' => 'ORD-'.$now->format('Ymd').'-'.Str::upper(Str::random(6)),
                 'customer_name' => $customerName !== '' ? $customerName : 'Guest',
                 'customer_email' => $validated['customer_email'] ?? null,
                 'notes' => $validated['notes'] ?? null,
@@ -105,11 +106,12 @@ class OrderController extends Controller
                 'status' => 'completed',
             ]);
 
+            $orderItemRows = [];
             foreach ($lineSnapshots as $snapshot) {
                 /** @var Product $product */
                 $product = $snapshot['product'];
 
-                OrderItem::create([
+                $orderItemRows[] = [
                     'order_id' => $order->id,
                     'product_id' => $product->id,
                     'product_name' => $product->name,
@@ -117,10 +119,14 @@ class OrderController extends Controller
                     'unit_price' => $snapshot['unit_price'],
                     'quantity' => $snapshot['quantity'],
                     'subtotal' => $snapshot['subtotal'],
-                ]);
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
 
                 $product->decrement('stock', $snapshot['quantity']);
             }
+
+            OrderItem::insert($orderItemRows);
 
             return $order->load('items');
         });
