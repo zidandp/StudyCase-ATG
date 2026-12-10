@@ -82,7 +82,7 @@ export function QuickCheckoutBar() {
   };
 
   return (
-    <div className="fixed bottom-20 left-4 right-4 z-30 md:bottom-6 md:left-1/2 md:right-auto md:w-full md:max-w-lg md:-translate-x-1/2">
+    <div className="fixed bottom-24 left-4 right-4 z-30 md:bottom-6 md:left-1/2 md:right-auto md:w-full md:max-w-lg md:-translate-x-1/2">
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E7DDD2] bg-[#FFFFFF]/96 p-2.5 pl-4 shadow-xl backdrop-blur-md">
         <button
           type="button"
