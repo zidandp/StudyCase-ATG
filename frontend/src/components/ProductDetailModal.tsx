@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { X, Minus, Plus, ShoppingCart, Check, AlertCircle } from 'lucide-react';
+import { X, Minus, Plus, ShoppingBag, Check, AlertCircle } from 'lucide-react';
 import type { Product } from '@/types';
 import { formatIDR } from '@/lib/format';
 import { useCart } from '@/context/CartContext';
@@ -71,26 +71,26 @@ function ProductDetailModalContent({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2C1810]/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#241610]/55 p-4 backdrop-blur-xs"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="product-modal-title"
     >
       <div
-        className="relative grid max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#EBDCD0] bg-[#FFFDF9] shadow-2xl md:grid-cols-2"
+        className="relative grid max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#E7DDD2] bg-[#FFFFFF] shadow-2xl md:grid-cols-2"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-3 top-3 z-10 rounded-full bg-[#FFFDF9]/90 p-2 text-[#6B4F43] shadow-sm transition-colors hover:bg-[#F3E7DB] hover:text-[#2C1810]"
+          className="absolute right-3 top-3 z-10 rounded-full bg-[#FFFFFF]/92 p-2 text-[#6E5649] shadow-sm transition-colors hover:bg-[#F4ECE2] hover:text-[#241610]"
           aria-label="Tutup detail produk"
         >
           <X className="h-5 w-5" />
         </button>
 
-        <div className="aspect-[16/10] w-full bg-[#F5EBE0] sm:aspect-[4/3] md:aspect-auto md:h-full">
+        <div className="aspect-[16/10] w-full bg-[#F4ECE2] sm:aspect-[4/3] md:aspect-auto md:h-full">
           <ProductImage
             src={product.image_url}
             alt={product.name}
@@ -101,15 +101,15 @@ function ProductDetailModalContent({
         <div className="flex flex-col justify-between p-6">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[#FDF0E6] px-3 py-1 text-xs font-semibold text-[#A44B1D]">
+              <span className="rounded-full bg-[#F4ECE2] px-3 py-1 text-xs font-semibold text-[#6E5649]">
                 {product.category}
               </span>
               {product.stock <= 0 ? (
-                <span className="rounded-full bg-[#FFE4E6] px-3 py-1 text-xs font-semibold text-[#BE123C]">
+                <span className="rounded-full bg-[#FEECEB] px-3 py-1 text-xs font-semibold text-[#B91C1C]">
                   Habis
                 </span>
               ) : (
-                <span className="rounded-full bg-[#EBF5EF] px-3 py-1 text-xs font-semibold text-[#2F6F4E]">
+                <span className="rounded-full bg-[#EBF5EF] px-3 py-1 text-xs font-semibold text-[#2D6A4F]">
                   Stok tersedia: {product.stock}
                 </span>
               )}
@@ -117,45 +117,45 @@ function ProductDetailModalContent({
 
             <h2
               id="product-modal-title"
-              className="font-display mt-3 text-xl font-bold text-[#2C1810] sm:text-2xl"
+              className="font-display mt-3 text-xl font-bold text-[#241610] sm:text-2xl"
             >
               {product.name}
             </h2>
 
-            <p className="mt-2 text-2xl font-extrabold text-[#C25E28]">
+            <p className="mt-2 text-2xl font-extrabold text-[#B85024] tabular-nums">
               {formatIDR(product.price)}
             </p>
 
-            <p className="mt-4 text-sm leading-relaxed text-[#6B4F43]">
+            <p className="mt-4 text-sm leading-relaxed text-[#6E5649]">
               {product.description}
             </p>
 
             {inCartQty > 0 && (
-              <p className="mt-3 text-xs font-medium text-[#C25E28]">
+              <p className="mt-3 text-xs font-medium text-[#B85024]">
                 Sudah ada {inCartQty} di keranjang ({remainingStock} lagi
                 tersedia).
               </p>
             )}
           </div>
 
-          <div className="mt-6 border-t border-[#F3E7DB] pt-5">
+          <div className="mt-6 border-t border-[#E7DDD2] pt-5">
             {remainingStock > 0 ? (
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-[#5C4033]">
+                  <span className="text-sm font-medium text-[#241610]">
                     Jumlah
                   </span>
-                  <div className="inline-flex items-center rounded-xl border border-[#EBDCD0] bg-[#FDF8F3]">
+                  <div className="inline-flex items-center rounded-xl border border-[#E7DDD2] bg-[#FAF5EE]">
                     <button
                       type="button"
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                       disabled={quantity <= 1}
-                      className="p-2 text-[#6B4F43] hover:text-[#2C1810] disabled:opacity-40"
+                      className="p-2 text-[#6E5649] hover:text-[#241610] disabled:opacity-40"
                       aria-label="Kurangi jumlah"
                     >
                       <Minus className="h-4 w-4" />
                     </button>
-                    <span className="min-w-10 text-center text-sm font-semibold text-[#2C1810]">
+                    <span className="min-w-10 text-center text-sm font-semibold text-[#241610] tabular-nums">
                       {quantity}
                     </span>
                     <button
@@ -164,7 +164,7 @@ function ProductDetailModalContent({
                         setQuantity((q) => Math.min(remainingStock, q + 1))
                       }
                       disabled={quantity >= remainingStock}
-                      className="p-2 text-[#6B4F43] hover:text-[#2C1810] disabled:opacity-40"
+                      className="p-2 text-[#6E5649] hover:text-[#241610] disabled:opacity-40"
                       aria-label="Tambah jumlah"
                     >
                       <Plus className="h-4 w-4" />
@@ -175,9 +175,9 @@ function ProductDetailModalContent({
                 <button
                   type="button"
                   onClick={handleAddToCart}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C25E28] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#A44B1D]"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#B85024] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#983E18]"
                 >
-                  <ShoppingCart className="h-4 w-4" />
+                  <ShoppingBag className="h-4 w-4" />
                   Tambah ke Keranjang · {formatIDR(product.price * quantity)}
                 </button>
               </div>
@@ -185,7 +185,7 @@ function ProductDetailModalContent({
               <button
                 type="button"
                 disabled
-                className="w-full cursor-not-allowed rounded-xl bg-[#F3E7DB] px-4 py-2.5 text-sm font-semibold text-[#9C7B6B]"
+                className="w-full cursor-not-allowed rounded-xl bg-[#F4ECE2] px-4 py-2.5 text-sm font-semibold text-[#9C8476]"
               >
                 {product.stock <= 0
                   ? 'Stok Habis Hari Ini'
@@ -197,8 +197,8 @@ function ProductDetailModalContent({
               <div
                 className={`mt-3 flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium ${
                   statusMessage.type === 'success'
-                    ? 'bg-[#EBF5EF] text-[#2F6F4E]'
-                    : 'bg-[#FFE4E6] text-[#BE123C]'
+                    ? 'bg-[#EBF5EF] text-[#2D6A4F]'
+                    : 'bg-[#FEECEB] text-[#B91C1C]'
                 }`}
               >
                 <span className="flex items-center gap-1.5">

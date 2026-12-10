@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
+import { UserRoleProvider } from '@/context/UserRoleContext';
 import { CartProvider } from '@/context/CartContext';
 import { Navbar } from '@/components/Navbar';
 import { CartDrawer } from '@/components/CartDrawer';
@@ -19,9 +20,9 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: 'DapurMama — Katalog Kue Rumahan & Cookies',
+  title: 'DapurMama — Kue Rumahan & Cookies',
   description:
-    'Toko kue UMKM DapurMama: kue kering premium, soft cookies hangat, brownies, dan hampers spesial.',
+    'Katalog kue rumahan DapurMama: kue kering premium, soft cookies, brownies panggang, dan hampers spesial.',
 };
 
 export default function RootLayout({
@@ -34,13 +35,23 @@ export default function RootLayout({
       lang="id"
       className={`${plusJakarta.variable} ${fraunces.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#FDF8F3] text-[#2C1810]">
-        <CartProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <CartDrawer />
-          <OrderConfirmationModal />
-        </CartProvider>
+      <body className="flex min-h-full flex-col bg-[#FAF5EE] text-[#241610]">
+        <UserRoleProvider>
+          <CartProvider>
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <footer className="border-t border-[#E7DDD2] bg-[#FAF5EE] py-6">
+              <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-[#6E5649] sm:flex-row sm:px-6 lg:px-8">
+                <p className="font-display font-semibold text-[#241610]">
+                  DapurMama · Kue Rumahan &amp; Cookies
+                </p>
+                <p>Dipanggang segar setiap pagi · Stok harian terbatas</p>
+              </div>
+            </footer>
+            <CartDrawer />
+            <OrderConfirmationModal />
+          </CartProvider>
+        </UserRoleProvider>
       </body>
     </html>
   );

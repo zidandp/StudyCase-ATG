@@ -7,8 +7,20 @@ import type {
   ProductListResponse,
 } from '@/types';
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') || 'http://localhost:8000/api';
+function getApiBaseUrl(): string {
+  if (typeof window === 'undefined') {
+    return (
+      process.env.INTERNAL_API_URL?.replace(/\/+$/, '') ||
+      process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') ||
+      'http://127.0.0.1:8000/api'
+    );
+  }
+
+  return (
+    process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') ||
+    'http://localhost:8000/api'
+  );
+}
 
 export class ApiRequestError extends Error {
   status: number;
@@ -23,7 +35,7 @@ export class ApiRequestError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`${getApiBaseUrl()}${path}`, {
     ...init,
     headers: {
       Accept: 'application/json',

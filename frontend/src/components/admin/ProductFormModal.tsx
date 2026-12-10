@@ -125,27 +125,27 @@ function ProductFormModalContent({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2C1810]/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#241610]/55 p-4 backdrop-blur-xs"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="product-form-title"
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-[#EBDCD0] bg-[#FFFDF9] shadow-2xl"
+        className="w-full max-w-xl overflow-hidden rounded-2xl border border-[#E7DDD2] bg-[#FFFFFF] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#EBDCD0] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[#E7DDD2] px-6 py-4">
           <h2
             id="product-form-title"
-            className="font-display text-lg font-bold text-[#2C1810]"
+            className="font-display text-lg font-bold text-[#241610]"
           >
             {editingProduct ? 'Edit Menu Kue' : 'Tambah Menu Kue Baru'}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[#6B4F43] hover:bg-[#F3E7DB] hover:text-[#2C1810]"
+            className="rounded-lg p-1.5 text-[#6E5649] hover:bg-[#F4ECE2] hover:text-[#241610]"
             aria-label="Tutup form produk"
           >
             <X className="h-5 w-5" />
@@ -157,14 +157,14 @@ function ProductFormModalContent({
           className="max-h-[80vh] space-y-4 overflow-y-auto p-6"
         >
           {errorMsg && (
-            <div className="flex items-start gap-2 rounded-xl border border-[#FECDD3] bg-[#FFE4E6] px-3.5 py-2.5 text-xs font-medium text-[#BE123C]">
+            <div className="flex items-start gap-2 rounded-xl border border-[#F6C8C5] bg-[#FEECEB] px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-[#6B4F43]">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-[#6E5649]">
               Nama Kue / Produk *
             </label>
             <input
@@ -173,13 +173,13 @@ function ProductFormModalContent({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="cth. Nastar Wisjman Premium (500g)"
-              className="mt-1.5 w-full rounded-xl border border-[#EBDCD0] bg-white px-3.5 py-2.5 text-sm text-[#2C1810] focus:border-[#C25E28] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#E7DDD2] bg-[#FAF5EE]/40 px-3.5 py-2.5 text-sm text-[#241610] focus:border-[#B85024] focus:bg-[#FFFFFF] focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-[#6B4F43]">
+              <label className="block text-xs font-semibold uppercase tracking-wide text-[#6E5649]">
                 Kategori *
               </label>
               <input
@@ -189,7 +189,7 @@ function ProductFormModalContent({
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 placeholder="Kue Kering"
-                className="mt-1.5 w-full rounded-xl border border-[#EBDCD0] bg-white px-3.5 py-2.5 text-sm text-[#2C1810] focus:border-[#C25E28] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#E7DDD2] bg-[#FAF5EE]/40 px-3.5 py-2.5 text-sm text-[#241610] focus:border-[#B85024] focus:bg-[#FFFFFF] focus:outline-none"
               />
               <datalist id="category-suggestions">
                 {SUGGESTED_CATEGORIES.map((cat) => (
@@ -199,7 +199,7 @@ function ProductFormModalContent({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-[#6B4F43]">
+              <label className="block text-xs font-semibold uppercase tracking-wide text-[#6E5649]">
                 Harga (IDR) *
               </label>
               <input
@@ -210,12 +210,12 @@ function ProductFormModalContent({
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="135000"
-                className="mt-1.5 w-full rounded-xl border border-[#EBDCD0] bg-white px-3.5 py-2.5 text-sm text-[#2C1810] focus:border-[#C25E28] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#E7DDD2] bg-[#FAF5EE]/40 px-3.5 py-2.5 text-sm text-[#241610] tabular-nums focus:border-[#B85024] focus:bg-[#FFFFFF] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-[#6B4F43]">
+              <label className="block text-xs font-semibold uppercase tracking-wide text-[#6E5649]">
                 Stok *
               </label>
               <input
@@ -226,13 +226,13 @@ function ProductFormModalContent({
                 value={stock}
                 onChange={(e) => setStock(e.target.value)}
                 placeholder="15"
-                className="mt-1.5 w-full rounded-xl border border-[#EBDCD0] bg-white px-3.5 py-2.5 text-sm text-[#2C1810] focus:border-[#C25E28] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#E7DDD2] bg-[#FAF5EE]/40 px-3.5 py-2.5 text-sm text-[#241610] tabular-nums focus:border-[#B85024] focus:bg-[#FFFFFF] focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-[#6B4F43]">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-[#6E5649]">
               URL Foto Kue (opsional)
             </label>
             <div className="mt-1.5 flex items-center gap-3">
@@ -241,9 +241,9 @@ function ProductFormModalContent({
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
                 placeholder="https://images.unsplash.com/..."
-                className="w-full rounded-xl border border-[#EBDCD0] bg-white px-3.5 py-2.5 text-sm text-[#2C1810] focus:border-[#C25E28] focus:outline-none"
+                className="w-full rounded-xl border border-[#E7DDD2] bg-[#FAF5EE]/40 px-3.5 py-2.5 text-sm text-[#241610] focus:border-[#B85024] focus:bg-[#FFFFFF] focus:outline-none"
               />
-              <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-[#EBDCD0] bg-[#F5EBE0]">
+              <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-[#E7DDD2] bg-[#F4ECE2]">
                 <ProductImage
                   src={imageUrl.trim() || null}
                   alt="Pratinjau foto"
@@ -254,7 +254,7 @@ function ProductFormModalContent({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-[#6B4F43]">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-[#6E5649]">
               Deskripsi Singkat *
             </label>
             <textarea
@@ -263,22 +263,22 @@ function ProductFormModalContent({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Ceritakan bahan, berat/isi box, dan cita rasa kue..."
-              className="mt-1.5 w-full rounded-xl border border-[#EBDCD0] bg-white px-3.5 py-2.5 text-sm text-[#2C1810] focus:border-[#C25E28] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#E7DDD2] bg-[#FAF5EE]/40 px-3.5 py-2.5 text-sm text-[#241610] focus:border-[#B85024] focus:bg-[#FFFFFF] focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 border-t border-[#F3E7DB] pt-4">
+          <div className="flex items-center justify-end gap-2.5 border-t border-[#F4ECE2] pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-[#EBDCD0] px-4 py-2 text-sm font-semibold text-[#5C4033] hover:bg-[#F7EDE3]"
+              className="rounded-xl border border-[#E7DDD2] px-4 py-2 text-sm font-semibold text-[#241610] hover:bg-[#FAF5EE]"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#C25E28] px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#A44B1D] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#B85024] px-5 py-2 text-sm font-semibold text-white hover:bg-[#983E18] disabled:opacity-60"
             >
               {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
               {editingProduct ? 'Simpan Perubahan' : 'Simpan Produk'}

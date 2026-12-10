@@ -1,12 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fdf8f3;
-  --foreground: #2c1810;
-  --surface: #fffdf9;
-  --border-warm: #ebdcd0;
-  --accent: #c25e28;
-  --accent-hover: #a44b1d;
+  --background: #faf5ee;
+  --foreground: #241610;
+  --surface: #ffffff;
+  --surface-soft: #f4ece2;
+  --border-warm: #e7ddd2;
+  --accent: #b85024;
+  --accent-hover: #983e18;
 }
 
 @theme inline {
@@ -24,4 +25,13 @@ body {
 
 .font-display {
   font-family: var(--font-display);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

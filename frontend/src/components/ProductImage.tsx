@@ -15,11 +15,11 @@ export function ProductImage({ src, alt, className = '' }: ProductImageProps) {
   if (!src || hasError) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-[#F5EBE0] text-[#9C7B6B] ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#F4ECE2] text-[#9C8476] ${className}`}
         aria-label={alt}
       >
-        <Cookie className="h-10 w-10 stroke-[1.5]" />
-        <span className="mt-1.5 text-xs font-medium tracking-wide text-[#8C6D5E]">
+        <Cookie className="h-9 w-9 stroke-[1.5]" />
+        <span className="mt-1.5 text-xs font-medium tracking-wide text-[#6E5649]">
           Foto Belum Tersedia
         </span>
       </div>
